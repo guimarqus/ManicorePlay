@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/Midia.php';
-require_once __DIR__ . '/exceptions/TipoMidiaInvalidoException.php';
+require_once __DIR__ . '/../Exceptions/TipoMidiaInvalidoException.php';
 /**
  Classe: Catalogo
  Responsavel: Maria Clara Freire DI Domenico (2026106090042)

@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/exceptions/NotaInvalidaException.php';
-require_once __DIR__ . '/exceptions/ComentarioInvalidoException.php';
+require_once __DIR__ . '/../Exceptions/NotaInvalidaException.php';
+require_once __DIR__ . '/../Exceptions/ComentarioInvalidoException.php';
 /**
  Classe: Avaliacao
  Responsavel: Guilherme Marques Guimaraes (2026106090041)
