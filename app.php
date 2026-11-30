@@ -26,16 +26,16 @@ function ler(string $mensagem): string
 
 $catalogo = new Catalogo();
 foreach ([
-    ['tipo' => 'filme', 'id' => 1, 'titulo' => 'O Auto da Compadecida', 'genero' => 'Comedia', 'ano' => 2000, 'duracao' => 104, 'imagem' => 'https://image.tmdb.org/t/p/original/xWCKF7hgOicb3A0XiY13SdlwRcn.jpg'],
-    ['tipo' => 'filme', 'id' => 2, 'titulo' => 'Central do Brasil', 'genero' => 'Drama', 'ano' => 1998, 'duracao' => 113, 'imagem' => 'https://media.bcc.org.br/imagem/cartaz/jpg/CN_1750.jpg'],
-    ['tipo' => 'serie', 'id' => 3, 'titulo' => 'Cidade Invisivel', 'genero' => 'Fantasia', 'ano' => 2021, 'temporadas' => 2, 'episodios' => 12, 'imagem' => 'https://conteudo.imguol.com.br/c/splash/05/2021/01/07/poster-de-cidade-invisivel-da-netflix-1610026703985_v2_3x4.jpg'],
-    ['tipo' => 'filme', 'id' => 4, 'titulo' => 'Vida de Inseto', 'genero' => 'Animacao', 'ano' => 1998, 'duracao' => 95, 'imagem' => 'https://image.tmdb.org/t/p/original/78DguPOgZwaYmXA3lHNrCEsYO4d.jpg'],
-    ['tipo' => 'filme', 'id' => 5, 'titulo' => 'Minecraft: O Filme', 'genero' => 'Aventura', 'ano' => 2025, 'duracao' => 101, 'imagem' => 'https://xscapetheatres.com/customFilmImages/97477_1.jpg'],
-    ['tipo' => 'filme', 'id' => 6, 'titulo' => 'Internet: O Filme', 'genero' => 'Comedia', 'ano' => 2017, 'duracao' => 96, 'imagem' => 'https://ingresso-a.akamaihd.net/img/cinema/cartaz/18865-cartaz.jpg'],
-    ['tipo' => 'filme', 'id' => 7, 'titulo' => 'Emoji: O Filme', 'genero' => 'Animacao', 'ano' => 2017, 'duracao' => 86, 'imagem' => 'https://www.ucicinemas.com.br/Content/Upload/Filmes/Posters/7464/filme_7464.jpg'],
-    ['tipo' => 'serie', 'id' => 8, 'titulo' => 'Lanternas', 'genero' => 'Drama e ficcao cientifica', 'ano' => 2026, 'temporadas' => 1, 'episodios' => 8, 'imagem' => 'https://image.tmdb.org/t/p/w500/gpC7h43xPMEV3goYMQShfJbTtLq.jpg'],
-    ['tipo' => 'filme', 'id' => 9, 'titulo' => 'Guerreiras do K-Pop', 'genero' => 'Animacao', 'ano' => 2025, 'duracao' => 96, 'imagem' => 'https://cdn.fstatic.com/media/groups/2025/05/24/guerreiras-do-kpop-925627071.webp'],
-    ['tipo' => 'documentario', 'id' => 10, 'titulo' => 'Suzane von Richthofen: O que o Tempo Nao Apaga', 'genero' => 'Crime real', 'ano' => 2026, 'tema' => 'Caso Suzane von Richthofen', 'duracao' => 100, 'imagem' => 'https://f.i.uol.com.br/fotografia/2025/10/31/176195258069054344f3aff_1761952580_3x2_md.jpg'],
+    ['tipo' => 'filme', 'id' => 1, 'titulo' => 'O Auto da Compadecida', 'genero' => 'Comedia', 'ano' => 2000, 'duracao' => 104, 'imagem' => 'https://image.tmdb.org/t/p/original/xWCKF7hgOicb3A0XiY13SdlwRcn.jpg', 'trailerUrl' => 'https://www.youtube.com/watch?v=x7ISUk6Y35Q'],
+    ['tipo' => 'filme', 'id' => 2, 'titulo' => 'Central do Brasil', 'genero' => 'Drama', 'ano' => 1998, 'duracao' => 113, 'imagem' => 'https://media.bcc.org.br/imagem/cartaz/jpg/CN_1750.jpg', 'trailerUrl' => 'https://www.youtube.com/watch?v=yPMFHzd1Ffs'],
+    ['tipo' => 'serie', 'id' => 3, 'titulo' => 'Cidade Invisivel', 'genero' => 'Fantasia', 'ano' => 2021, 'temporadas' => 2, 'episodios' => 12, 'imagem' => 'https://conteudo.imguol.com.br/c/splash/05/2021/01/07/poster-de-cidade-invisivel-da-netflix-1610026703985_v2_3x4.jpg', 'trailerUrl' => 'https://www.youtube.com/watch?v=GodwQKNXIYk'],
+    ['tipo' => 'filme', 'id' => 4, 'titulo' => 'Vida de Inseto', 'genero' => 'Animacao', 'ano' => 1998, 'duracao' => 95, 'imagem' => 'https://image.tmdb.org/t/p/original/78DguPOgZwaYmXA3lHNrCEsYO4d.jpg', 'trailerUrl' => 'https://www.youtube.com/watch?v=L6CbIRt0wmY'],
+    ['tipo' => 'filme', 'id' => 5, 'titulo' => 'Minecraft: O Filme', 'genero' => 'Aventura', 'ano' => 2025, 'duracao' => 101, 'imagem' => 'https://xscapetheatres.com/customFilmImages/97477_1.jpg', 'trailerUrl' => 'https://www.youtube.com/watch?v=gmHMuG4rt48'],
+    ['tipo' => 'filme', 'id' => 6, 'titulo' => 'Internet: O Filme', 'genero' => 'Comedia', 'ano' => 2017, 'duracao' => 96, 'imagem' => 'https://ingresso-a.akamaihd.net/img/cinema/cartaz/18865-cartaz.jpg', 'trailerUrl' => 'https://www.youtube.com/watch?v=AaxgO8qJXZ4'],
+    ['tipo' => 'filme', 'id' => 7, 'titulo' => 'Emoji: O Filme', 'genero' => 'Animacao', 'ano' => 2017, 'duracao' => 86, 'imagem' => 'https://www.ucicinemas.com.br/Content/Upload/Filmes/Posters/7464/filme_7464.jpg', 'trailerUrl' => 'https://www.youtube.com/watch?v=meaq8aY0B5k'],
+    ['tipo' => 'serie', 'id' => 8, 'titulo' => 'Lanternas', 'genero' => 'Drama e ficcao cientifica', 'ano' => 2026, 'temporadas' => 1, 'episodios' => 8, 'imagem' => 'https://image.tmdb.org/t/p/w500/gpC7h43xPMEV3goYMQShfJbTtLq.jpg', 'trailerUrl' => 'https://www.youtube.com/watch?v=7UIBOsuUwc4'],
+    ['tipo' => 'filme', 'id' => 9, 'titulo' => 'Guerreiras do K-Pop', 'genero' => 'Animacao', 'ano' => 2025, 'duracao' => 96, 'imagem' => 'https://cdn.fstatic.com/media/groups/2025/05/24/guerreiras-do-kpop-925627071.webp', 'trailerUrl' => 'https://www.youtube.com/watch?v=pIb3zixhP3A'],
+    ['tipo' => 'documentario', 'id' => 10, 'titulo' => 'Suzane von Richthofen: O que o Tempo Nao Apaga', 'genero' => 'Crime real', 'ano' => 2026, 'tema' => 'Caso Suzane von Richthofen', 'duracao' => 100, 'imagem' => 'https://f.i.uol.com.br/fotografia/2025/10/31/176195258069054344f3aff_1761952580_3x2_md.jpg', 'trailerUrl' => 'https://www.youtube.com/watch?v=5fqDgm4II34'],
 ] as $dados) {
     $catalogo->adicionarMidia(MidiaFactory::criar($dados['tipo'], $dados));
 }
@@ -107,6 +107,7 @@ while (true) {
         foreach ($catalogo->listarTodas() as $midia) {
             echo "ID {$midia->getId()}: {$midia->getDetalhes()} ({$midia->getGenero()}, {$midia->getAno()})\n";
             if ($midia->getImagem() !== '') echo "Pôster: {$midia->getImagem()}\n";
+            if ($midia->getTrailerUrl() !== '') echo "Assistir trailer: {$midia->getTrailerUrl()}\n";
         }
     }
 

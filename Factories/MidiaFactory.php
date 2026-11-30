@@ -42,6 +42,7 @@ final class MidiaFactory
             'sinopse' => self::texto($dados, 'sinopse', ''),
             'imagem' => self::texto($dados, 'imagem', ''),
             'id' => isset($dados['id']) ? self::inteiro($dados, 'id') : null,
+            'trailerUrl' => self::texto($dados, 'trailerUrl', ''),
         ] + $especificos;
 
         return new $classe(...$argumentos);

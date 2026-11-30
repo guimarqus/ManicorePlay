@@ -13,6 +13,7 @@ abstract class Midia
     protected int $ano;
     protected string $sinopse;
     protected string $imagem;
+    protected string $trailerUrl;
 
     public function __construct(
         string $titulo,
@@ -20,7 +21,8 @@ abstract class Midia
         int $ano,
         string $sinopse,
         string $imagem,
-        ?int $id = null
+        ?int $id = null,
+        string $trailerUrl = ''
     ) {
         $this->id = $id;
         $this->titulo = $titulo;
@@ -28,6 +30,7 @@ abstract class Midia
         $this->ano = $ano;
         $this->sinopse = $sinopse;
         $this->imagem = $imagem;
+        $this->trailerUrl = $trailerUrl;
     }
 
     public function getId(): ?int
@@ -58,6 +61,16 @@ abstract class Midia
     public function getImagem(): string
     {
         return $this->imagem;
+    }
+
+    public function getTrailerUrl(): string
+    {
+        return $this->trailerUrl;
+    }
+
+    public function setTrailerUrl(string $trailerUrl): void
+    {
+        $this->trailerUrl = $trailerUrl;
     }
 
     public function setTitulo(string $titulo): void

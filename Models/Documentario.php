@@ -16,9 +16,10 @@ string $sinopse,
 string $imagem,
 private string $tema,
 private int $duracao,
-?int $id = null
+?int $id = null,
+string $trailerUrl = ''
 ) {
-parent::__construct($titulo, $genero, $ano, $sinopse, $imagem, $id);
+parent::__construct($titulo, $genero, $ano, $sinopse, $imagem, $id, $trailerUrl);
 }
 public function getDetalhes(): string
 {

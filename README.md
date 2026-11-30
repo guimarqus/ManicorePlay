@@ -1,6 +1,18 @@
 # ManicorePlay
 Repositorio para o trabalho de POO.
 
+## Estrutura do projeto
+
+- **`Models/`**: classes principais do sistema. `Midia` é a classe base; `Filme`, `Serie` e `Documentario` são seus tipos concretos; `Catalogo` gerencia as mídias; `Usuario` representa as contas; e `Avaliacao` guarda notas e comentários.
+- **`Factories/`**: contém `MidiaFactory`, que cria o tipo de mídia adequado a partir dos dados recebidos. `exemplo_factory.php` mostra um exemplo de uso da fábrica.
+- **`Exceptions/`**: exceções para situações específicas, como tipo de mídia inválido, nota inválida, comentário inválido, avaliação duplicada e usuário não autenticado.
+- **`Imagens/`**: arquivos visuais da identidade do projeto: a logo e o ícone exibido na aba do navegador.
+- **`.vs/`**: arquivos auxiliares gerados pelo Visual Studio; não contém as funcionalidades do sistema.
+- **`index.php`**: interface web para criar conta, entrar, consultar o catálogo, assistir aos trailers e avaliar as mídias.
+- **`app.php`**: versão interativa do sistema executada no terminal.
+- **`README.md`**: documentação do projeto e instruções de execução.
+- **`.gitignore`**: lista arquivos que o Git deve ignorar.
+
 ## Executar a demonstracao
 
 Com PHP instalado, execute `php app.php` no terminal. As contas e avaliacoes ficam em memoria e sao apagadas ao encerrar o programa.
