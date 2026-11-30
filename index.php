@@ -124,6 +124,7 @@ function h(string $texto): string
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="assets/manicoreplay-favicon.png">
     <title>ManicorePlay | Catálogo</title>
     <style>
         :root { color-scheme: dark; --ink:#eef0fa; --muted:#a3abc2; --brand:#9589ff; --paper:#11131b; --line:#2b3040; }
@@ -132,7 +133,8 @@ function h(string $texto): string
         header { background:#191c27; border-bottom:1px solid var(--line); }
         .topbar, main { width:min(1050px, calc(100% - 32px)); margin:auto; }
         .topbar { min-height:72px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
-        .brand { color:var(--brand); font-size:1.35rem; font-weight:800; text-decoration:none; }
+        .brand { display:flex; align-items:center; text-decoration:none; }
+        .brand img { display:block; width:min(260px, 65vw); max-height:54px; object-fit:contain; object-position:left center; }
         main { padding:34px 0 60px; }
         h1,h2,h3,p { margin-top:0; }
         .intro { margin-bottom:24px; }
@@ -164,7 +166,7 @@ function h(string $texto): string
 <body>
 <header>
     <div class="topbar">
-        <a class="brand" href="index.php">ManicorePlay</a>
+        <a class="brand" href="index.php" aria-label="ManicorePlay — início"><img src="assets/manicoreplay-logo.png" alt="ManicorePlay"></a>
         <?php if ($usuarioAtual !== null): ?>
             <div class="signed">
                 <span>Olá, <?= h($usuarioAtual->getNome()) ?></span>
