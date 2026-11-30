@@ -1,8 +1,11 @@
 <?php
 require_once __DIR__ . '/exceptions/NotaInvalidaException.php';
 require_once __DIR__ . '/exceptions/ComentarioInvalidoException.php';
-// guilherme marques (2026106090041) que fez a classe Avaliacao
-//para representar as avaliações feitas pelos usuários nas mídias, como filmes e séries.
+/**
+ Classe: Avaliacao
+ Responsavel: Guilherme Marques Guimaraes (2026106090041)
+ Descricao: Representa uma avaliacao feita por um usuario sobre uma midia, com nota e comentario.
+ */
 class Avaliacao
 {
     private ?int $id;

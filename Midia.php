@@ -1,7 +1,10 @@
 
 <?php
-// guilherme marques (2026106090041) que fez a classe abstrata que servirá para as outras classes de midia,
-// como filmes e series herdarem suas propriedades e métodos.
+/**
+ Classe: Midia
+ Responsavel: Guilherme Marques Guimaraes (2026106090041)
+ Descricao: Classe abstrata que define propriedades e metodos comuns para os tipos de midia do catalogo.
+ */
 abstract class Midia
 {
     protected ?int $id;
