@@ -1,6 +1,10 @@
 # ManicorePlay
 Repositorio para o trabalho de POO.
 
+## Descrição do sistema
+
+O ManicorePlay é um sistema de streaming em catálogo desenvolvido em PHP com Programação Orientada a Objetos, inspirado em plataformas como Netflix e Disney+. O visitante pode criar uma conta, fazer login e explorar um catálogo com filmes, séries e documentários, com filtros por tipo, gênero e busca por título, além de links para os trailers. Usuários autenticados podem avaliar as mídias com notas de 1 a 5 estrelas e comentários de até 500 caracteres, com bloqueio para avaliações duplicadas. O projeto oferece interface web (`index.php`, usando sessão) e demonstração interativa no terminal (`app.php`, usando memória).
+
 ## Estrutura do projeto
 
 - **`Models/`**: classes principais do sistema. `Midia` é a classe base; `Filme`, `Serie` e `Documentario` são seus tipos concretos; `Catalogo` gerencia as mídias; `Usuario` representa as contas; e `Avaliacao` guarda notas e comentários.
@@ -30,3 +34,24 @@ Para abrir a interface web, execute `php -S localhost:8000` na pasta do projeto 
 - **Tratamento de erros:** excecoes como `NotaInvalidaException`, `ComentarioInvalidoException` e `TipoMidiaInvalidoException` representam erros especificos de validacao.
 
 Esses conceitos aparecem no fluxo de criar uma conta, consultar o catalogo e registrar notas e comentarios.
+
+## Tabela de técnicas de POO
+
+| Técnica | Onde foi implementada (arquivo / classe) |
+|---|---|
+| Classes e objetos | `Models/Usuario.php`, `Models/Midia.php`, `Models/Filme.php`, `Models/Serie.php`, `Models/Documentario.php`, `Models/Catalogo.php`, `Models/Avaliacao.php`, `Factories/MidiaFactory.php` |
+| Encapsulamento | `Models/Usuario.php` (`Usuario`), `Models/Midia.php` (`Midia`), `Models/Filme.php` (`Filme`), `Models/Serie.php` (`Serie`), `Models/Documentario.php` (`Documentario`), `Models/Avaliacao.php` (`Avaliacao`) e `Models/Catalogo.php` (`Catalogo`) |
+| Construtores | `Usuario::__construct`, `Midia::__construct`, `Filme::__construct`, `Serie::__construct`, `Documentario::__construct`, `Avaliacao::__construct` |
+| Abstração | `Models/Midia.php` (`abstract class Midia` e método abstrato `getDetalhes()`) |
+| Herança | `Models/Filme.php`, `Models/Serie.php` e `Models/Documentario.php` herdam de `Midia`; exceções em `exceptions/` herdam de `InvalidArgumentException` e `RuntimeException` |
+| Polimorfismo | `Models/Catalogo.php` (`adicionarMidia(Midia $midia)`) e sobrescrita de `getDetalhes()` em `Filme`, `Serie` e `Documentario` |
+| Associação / Agregação | `Models/Avaliacao.php` (associa `Usuario` e `Midia` pelos IDs) e `Models/Catalogo.php` (agrega objetos `Midia`) |
+| Atributos, constantes e métodos estáticos | `Models/Usuario.php` (`TAMANHO_MINIMO_SENHA`, `$totalUsuariosCriados`), `Models/Catalogo.php` (`CLASSES_POR_TIPO`) e `Factories/MidiaFactory.php` (`MidiaFactory::criar()`) |
+| Padrão Factory | `Factories/MidiaFactory.php` (`MidiaFactory::criar()`) |
+| Exceções personalizadas e validação (`try/catch`) | `exceptions/NotaInvalidaException.php`, `exceptions/ComentarioInvalidoException.php`, `exceptions/AvaliacaoDuplicadaException.php`, `exceptions/UsuarioNaoAutenticadoException.php` e `exceptions/TipoMidiaInvalidoException.php` |
+
+AUTORIA POR INTEGRANTE:
+- Antônio Sidnei Flores Marques Neto Murcia - 2026106090018: responsável por `Models/Filme.php`, `Models/Serie.php`, `Models/Documentario.php`, `Factories/MidiaFactory.php`, `Factories/exemplo_factory.php`, `index.php` e `app.php`
+- Guilherme Marques Guimarães - 2026106090041: responsável por `Models/Midia.php`, `Models/Avaliacao.php`, `exceptions/AvaliacaoDuplicadaException.php`, `exceptions/ComentarioInvalidoException.php`, `exceptions/NotaInvalidaException.php` e `exceptions/UsuarioNaoAutenticadoException.php`
+- Lademila Geovanna da Silva Abreu - 2026106090005: responsável por `Models/Usuario.php`
+- Maria Clara Freire Di Domenico - 2026106090042: responsável por `Models/Catalogo.php`, `exceptions/TipoMidiaInvalidoException.php`, filtros e busca do catálogo em `index.php` e `app.php`, e atualização do `README.md`
