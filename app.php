@@ -1,4 +1,13 @@
 <?php
+/**
+ Classe: app.php
+ Responsaveis:
+ - Antonio Sidnei Flores Marques Neto Murcia (2026106090018)
+ - Lademila Geovanna da Silva Abreu (2026106090005)
+ - Guilherme Marques Guimaraes (2026106090041)
+ - Maria Clara Freire DI Domenico (2026106090042)
+ Descricao: Executa no terminal uma demonstracao de cadastro, catalogo e avaliacoes de midias.
+ */
 if (PHP_SAPI === 'cli') {
     system(PHP_OS_FAMILY === 'Windows' ? 'cls' : 'clear');
 }

@@ -1,4 +1,13 @@
 <?php
+/**
+ Classe: index.php
+ Responsaveis:
+ - Antonio Sidnei Flores Marques Neto Murcia (2026106090018)
+ - Lademila Geovanna da Silva Abreu (2026106090005)
+ - Guilherme Marques Guimaraes (2026106090041)
+ - Maria Clara Freire DI Domenico (2026106090042)
+ Descricao: Apresenta a interface para cadastro, login, consulta ao catalogo e publicacao de avaliacoes.
+ */
 require_once __DIR__ . '/Models/Usuario.php';
 require_once __DIR__ . '/Models/Avaliacao.php';
 require_once __DIR__ . '/Models/Catalogo.php';
