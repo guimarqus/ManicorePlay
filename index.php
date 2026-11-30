@@ -124,7 +124,7 @@ function h(string $texto): string
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/png" href="assets/manicoreplay-favicon.png">
+    <link rel="icon" type="image/png" href="Imagens/manicoreplay-favicon.png">
     <title>ManicorePlay | Catálogo</title>
     <style>
         :root { color-scheme: dark; --ink:#eef0fa; --muted:#a3abc2; --brand:#9589ff; --paper:#11131b; --line:#2b3040; }
@@ -166,7 +166,7 @@ function h(string $texto): string
 <body>
 <header>
     <div class="topbar">
-        <a class="brand" href="index.php" aria-label="ManicorePlay — início"><img src="assets/manicoreplay-logo.png" alt="ManicorePlay"></a>
+        <a class="brand" href="index.php" aria-label="ManicorePlay — início"><img src="Imagens/manicoreplay-logo.png" alt="ManicorePlay"></a>
         <?php if ($usuarioAtual !== null): ?>
             <div class="signed">
                 <span>Olá, <?= h($usuarioAtual->getNome()) ?></span>
