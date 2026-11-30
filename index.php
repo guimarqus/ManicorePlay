@@ -114,6 +114,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
+$tipoFiltro = strtolower(trim((string) ($_GET['tipo'] ?? '')));
+$generoFiltro = trim((string) ($_GET['genero'] ?? ''));
+$busca = trim((string) ($_GET['busca'] ?? ''));
+$erroFiltro = '';
+$generosDisponiveis = $catalogo->listarGeneros();
+$midiasExibidas = $catalogo->listarTodas();
+
+if ($tipoFiltro !== '') {
+    try {
+        $midiasExibidas = $catalogo->filtrarPorTipo($tipoFiltro);
+    } catch (TipoMidiaInvalidoException $erro) {
+        $erroFiltro = $erro->getMessage();
+        $tipoFiltro = '';
+    }
+}
+
+if ($generoFiltro !== '') {
+    $idsGenero = array_map(fn(Midia $m) => $m->getId(), $catalogo->filtrarPorGenero($generoFiltro));
+    $midiasExibidas = array_values(array_filter(
+        $midiasExibidas,
+        fn(Midia $m) => in_array($m->getId(), $idsGenero, true)
+    ));
+}
+
+if ($busca !== '') {
+    $idsBusca = array_map(fn(Midia $m) => $m->getId(), $catalogo->buscarPorTitulo($busca));
+    $midiasExibidas = array_values(array_filter(
+        $midiasExibidas,
+        fn(Midia $m) => in_array($m->getId(), $idsBusca, true)
+    ));
+}
+
 function h(string $texto): string
 {
     return htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
@@ -150,6 +182,13 @@ function h(string $texto): string
         .watch { display:inline-block; margin-top:4px; border-radius:8px; padding:10px 14px; background:var(--brand); color:#171326; text-decoration:none; font-weight:750; }
         .watch:hover { background:#b1a9ff; }
         .quiet { background:#292541; color:#c9c2ff; }
+        .filters { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
+        .filter-link { display:inline-block; padding:8px 14px; border-radius:999px; background:#292541; color:#c9c2ff; text-decoration:none; font-size:.9rem; font-weight:650; }
+        .filter-link:hover { background:#373257; }
+        .filter-link.active { background:var(--brand); color:#171326; }
+        .search-bar { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 22px; align-items:center; }
+        .search-bar input { flex:2 1 220px; width:auto; }
+        .search-bar select { flex:1 1 180px; width:auto; }
         .catalog { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
         .card h3 { margin-bottom:4px; }
         .poster { display:block; width:100%; height:300px; margin:0 0 16px; object-fit:contain; background:#11131b; border-radius:9px; }
@@ -210,8 +249,33 @@ function h(string $texto): string
         <h2>Catálogo</h2>
     <?php endif; ?>
 
+    <nav class="filters" aria-label="Filtrar catálogo por tipo">
+        <a class="filter-link<?= $tipoFiltro === '' ? ' active' : '' ?>" href="index.php">Todos</a>
+        <a class="filter-link<?= $tipoFiltro === 'filme' ? ' active' : '' ?>" href="index.php?tipo=filme">Filmes</a>
+        <a class="filter-link<?= $tipoFiltro === 'serie' ? ' active' : '' ?>" href="index.php?tipo=serie">Séries</a>
+        <a class="filter-link<?= $tipoFiltro === 'documentario' ? ' active' : '' ?>" href="index.php?tipo=documentario">Documentários</a>
+    </nav>
+    <form class="search-bar" method="get" action="index.php" aria-label="Buscar e filtrar por gênero">
+        <?php if ($tipoFiltro !== ''): ?><input type="hidden" name="tipo" value="<?= h($tipoFiltro) ?>"><?php endif; ?>
+        <input type="search" name="busca" value="<?= h($busca) ?>" placeholder="Buscar por título..." aria-label="Buscar por título">
+        <select name="genero" aria-label="Filtrar por gênero">
+            <option value="">Todos os gêneros</option>
+            <?php foreach ($generosDisponiveis as $genero): ?>
+                <option value="<?= h($genero) ?>"<?= strcasecmp($generoFiltro, $genero) === 0 ? ' selected' : '' ?>><?= h($genero) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <button type="submit">Filtrar</button>
+        <?php if ($tipoFiltro !== '' || $generoFiltro !== '' || $busca !== ''): ?>
+            <a class="filter-link" href="index.php">Limpar</a>
+        <?php endif; ?>
+    </form>
+    <?php if ($erroFiltro !== ''): ?><div class="notice" role="alert"><?= h($erroFiltro) ?></div><?php endif; ?>
+
     <section class="catalog" aria-label="Catálogo de mídias">
-        <?php foreach ($catalogo->listarTodas() as $midia): ?>
+        <?php if (count($midiasExibidas) === 0): ?>
+            <p class="muted">Nenhuma mídia encontrada para este filtro.</p>
+        <?php endif; ?>
+        <?php foreach ($midiasExibidas as $midia): ?>
             <article class="card">
                 <?php if ($midia->getImagem() !== ''): ?><img class="poster" src="<?= h($midia->getImagem()) ?>" alt="Pôster de <?= h($midia->getTitulo()) ?>" loading="lazy"><?php endif; ?>
                 <span class="tag"><?= h($midia::class === 'Filme' ? 'Filme' : ($midia::class === 'Serie' ? 'Série' : 'Documentário')) ?></span>
