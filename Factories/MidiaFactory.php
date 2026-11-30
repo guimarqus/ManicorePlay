@@ -1,9 +1,9 @@
 <?php
 
-require_once __DIR__ . '/Filme.php';
-require_once __DIR__ . '/Serie.php';
-require_once __DIR__ . '/Documentario.php';
-require_once __DIR__ . '/exceptions/TipoMidiaInvalidoException.php';
+require_once __DIR__ . '/../Models/Filme.php';
+require_once __DIR__ . '/../Models/Serie.php';
+require_once __DIR__ . '/../Models/Documentario.php';
+require_once __DIR__ . '/../Exceptions/TipoMidiaInvalidoException.php';
 
 /**
  * Classe: MidiaFactory
