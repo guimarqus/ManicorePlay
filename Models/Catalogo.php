@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/Midia.php';
-require_once __DIR__ . '/../Exceptions/TipoMidiaInvalidoException.php';
+require_once __DIR__ . '/../exceptions/TipoMidiaInvalidoException.php';
 /**
  Classe: Catalogo
  Responsavel: Maria Clara Freire DI Domenico (2026106090042)
@@ -8,7 +8,6 @@ require_once __DIR__ . '/../Exceptions/TipoMidiaInvalidoException.php';
  */
 class Catalogo
 {
-    //falta criar as subclasses de midia, como filme, serie e documentario, para poder filtrar por tipo.
     private const CLASSES_POR_TIPO = [
         'filme'        => 'Filme',
         'serie'        => 'Serie',
@@ -18,8 +17,8 @@ class Catalogo
     public function adicionarMidia(Midia $midia): void
     {
         $id = $midia->getId();
-        if ($id === null) {
-            throw new InvalidArgumentException('A mídia precisa ter um id para entrar no catálogo.');
+        if ($id === null || $id < 1) {
+            throw new InvalidArgumentException('A mídia precisa ter um id válido para entrar no catálogo.');
         }
         if (isset($this->midias[$id])) {
             throw new InvalidArgumentException("Já existe uma mídia com o id {$id}.");
@@ -55,6 +54,7 @@ class Catalogo
     }
     public function filtrarPorTipo(string $tipo): array
     {
+        $tipo = strtolower(trim($tipo));
         if (!isset(self::CLASSES_POR_TIPO[$tipo])) {
             throw new TipoMidiaInvalidoException($tipo);
         }
@@ -66,5 +66,31 @@ class Catalogo
             }
         }
         return $resultado;
+    }
+    public function buscarPorTitulo(string $termo): array
+    {
+        $termo = trim($termo);
+        if ($termo === '') {
+            return $this->listarTodas();
+        }
+        $resultado = [];
+        foreach ($this->midias as $midia) {
+            if (mb_stripos($midia->getTitulo(), $termo, 0, 'UTF-8') !== false) {
+                $resultado[] = $midia;
+            }
+        }
+        return $resultado;
+    }
+    public function listarGeneros(): array
+    {
+        $generos = [];
+        foreach ($this->midias as $midia) {
+            $genero = trim($midia->getGenero());
+            if ($genero !== '' && !in_array($genero, $generos, true)) {
+                $generos[] = $genero;
+            }
+        }
+        sort($generos);
+        return $generos;
     }
 }
