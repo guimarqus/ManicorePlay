@@ -1,4 +1,8 @@
 <?php
+if (PHP_SAPI === 'cli') {
+    system(PHP_OS_FAMILY === 'Windows' ? 'cls' : 'clear');
+}
+
 require_once __DIR__ . '/Models/Usuario.php';
 require_once __DIR__ . '/Models/Avaliacao.php';
 require_once __DIR__ . '/Models/Catalogo.php';
@@ -26,6 +30,12 @@ $avaliacoes = [];
 $usuarioAtual = null;
 $proximoIdAvaliacao = 1;
 
+echo "Equipe do projeto:\n";
+echo "- Antônio Sidnei Flores Marques Neto Murcia — 2026106090018\n";
+echo "- Lademila Geovanna da Silva Abreu — 2026106090005\n";
+echo "- Guilherme Marques Guimarães — 2026106090041\n";
+echo "- Maria Clara Freire DI Domenico — 2026106090042\n";
+
 while (true) {
     if ($usuarioAtual === null) {
         echo "\nManicorePlay\n1. Criar conta\n2. Entrar\n0. Sair\n";
@@ -40,8 +50,20 @@ while (true) {
             foreach ($usuarios as $usuario) {
                 if (strtolower($usuario->getEmail()) === strtolower($email)) $emailExiste = true;
             }
-            if ($nome === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($senha) < Usuario::TAMANHO_MINIMO_SENHA || $emailExiste) {
-                echo "Dados invalidos, senha curta ou e-mail ja cadastrado.\n";
+            if ($nome === '') {
+                echo "Informe seu nome.\n";
+                continue;
+            }
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                echo "E-mail invalido. Informe um endereco completo, por exemplo nome@email.com.\n";
+                continue;
+            }
+            if ($emailExiste) {
+                echo "Este e-mail ja foi usado para criar uma conta nesta execucao.\n";
+                continue;
+            }
+            if (strlen($senha) < Usuario::TAMANHO_MINIMO_SENHA) {
+                echo "A senha precisa ter pelo menos " . Usuario::TAMANHO_MINIMO_SENHA . " caracteres.\n";
                 continue;
             }
             $usuarioAtual = new Usuario($nome, $email, password_hash($senha, PASSWORD_DEFAULT));

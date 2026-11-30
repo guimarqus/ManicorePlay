@@ -1,0 +1,254 @@
+<?php
+require_once __DIR__ . '/Models/Usuario.php';
+require_once __DIR__ . '/Models/Avaliacao.php';
+require_once __DIR__ . '/Models/Catalogo.php';
+require_once __DIR__ . '/Factories/MidiaFactory.php';
+require_once __DIR__ . '/Exceptions/AvaliacaoDuplicadaException.php';
+session_start();
+
+$_SESSION['usuarios'] ??= [];
+$_SESSION['avaliacoes'] ??= [];
+
+$catalogo = new Catalogo();
+foreach ([
+    ['tipo' => 'filme', 'id' => 1, 'titulo' => 'O Auto da Compadecida', 'genero' => 'Comédia', 'ano' => 2000, 'duracao' => 104, 'sinopse' => 'As aventuras de João Grilo e Chicó no sertão nordestino.'],
+    ['tipo' => 'filme', 'id' => 2, 'titulo' => 'Central do Brasil', 'genero' => 'Drama', 'ano' => 1998, 'duracao' => 113, 'sinopse' => 'Uma viagem pelo Brasil aproxima duas pessoas de mundos diferentes.'],
+    ['tipo' => 'serie', 'id' => 3, 'titulo' => 'Cidade Invisível', 'genero' => 'Fantasia', 'ano' => 2021, 'temporadas' => 2, 'episodios' => 12, 'sinopse' => 'Lendas do folclore brasileiro aparecem na cidade do Rio de Janeiro.'],
+    ['tipo' => 'documentario', 'id' => 4, 'titulo' => 'A Marcha dos Pinguins', 'genero' => 'Natureza', 'ano' => 2005, 'tema' => 'Animais', 'duracao' => 80, 'sinopse' => 'A jornada dos pinguins-imperadores pela Antártida.'],
+] as $dados) {
+    $catalogo->adicionarMidia(MidiaFactory::criar($dados['tipo'], $dados));
+}
+
+$mensagem = $_SESSION['mensagem'] ?? '';
+unset($_SESSION['mensagem']);
+$usuarioAtual = isset($_SESSION['usuario_id']) ? ($_SESSION['usuarios'][$_SESSION['usuario_id']] ?? null) : null;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $acao = $_POST['acao'] ?? '';
+    if ($acao === 'cadastro') {
+        $nome = trim($_POST['nome'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+        $senha = $_POST['senha'] ?? '';
+        $emailExiste = false;
+        foreach ($_SESSION['usuarios'] as $usuario) {
+            if (strcasecmp($usuario->getEmail(), $email) === 0) $emailExiste = true;
+        }
+        if ($nome === '') {
+            $_SESSION['mensagem'] = 'Informe seu nome.';
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $_SESSION['mensagem'] = 'Informe um e-mail válido.';
+        } elseif ($emailExiste) {
+            $_SESSION['mensagem'] = 'Este e-mail já possui uma conta.';
+        } elseif (strlen($senha) < Usuario::TAMANHO_MINIMO_SENHA) {
+            $_SESSION['mensagem'] = 'A senha precisa ter pelo menos 6 caracteres.';
+        } else {
+            $ids = array_keys($_SESSION['usuarios']);
+            $id = $ids ? max($ids) + 1 : 1;
+            $usuario = new Usuario($nome, $email, password_hash($senha, PASSWORD_DEFAULT), $id);
+            $_SESSION['usuarios'][$id] = $usuario;
+            $_SESSION['usuario_id'] = $id;
+            $_SESSION['mensagem'] = 'Conta criada. Boas-vindas, ' . $nome . '!';
+        }
+    } elseif ($acao === 'login') {
+        $email = trim($_POST['email'] ?? '');
+        $senha = $_POST['senha'] ?? '';
+        foreach ($_SESSION['usuarios'] as $usuario) {
+            if (strcasecmp($usuario->getEmail(), $email) === 0 && $usuario->verificarSenha($senha)) {
+                $_SESSION['usuario_id'] = $usuario->getId();
+                $_SESSION['mensagem'] = 'Login realizado. Olá, ' . $usuario->getNome() . '!';
+                break;
+            }
+        }
+        if (!isset($_SESSION['usuario_id'])) $_SESSION['mensagem'] = 'E-mail ou senha incorretos.';
+    } elseif ($acao === 'logout') {
+        unset($_SESSION['usuario_id']);
+        $_SESSION['mensagem'] = 'Você saiu da sua conta.';
+    } elseif ($acao === 'avaliar' && $usuarioAtual !== null) {
+        $idMidia = filter_var($_POST['midia_id'] ?? '', FILTER_VALIDATE_INT);
+        $midia = $idMidia === false ? null : $catalogo->buscarPorId($idMidia);
+        if ($midia === null) {
+            $_SESSION['mensagem'] = 'Mídia não encontrada.';
+        } else {
+            $duplicada = false;
+            foreach ($_SESSION['avaliacoes'] as $avaliacao) {
+                if ($avaliacao->getUsuarioId() === $usuarioAtual->getId() && $avaliacao->getMidiaId() === $idMidia) $duplicada = true;
+            }
+            if ($duplicada) {
+                $_SESSION['mensagem'] = 'Você já avaliou esta mídia.';
+            } else {
+                try {
+                    $ids = array_map(fn($avaliacao) => $avaliacao->getId(), $_SESSION['avaliacoes']);
+                    $idAvaliacao = $ids ? max($ids) + 1 : 1;
+                    $_SESSION['avaliacoes'][] = new Avaliacao(
+                        $usuarioAtual->getId(),
+                        $idMidia,
+                        (int) ($_POST['nota'] ?? 0),
+                        $_POST['comentario'] ?? '',
+                        $idAvaliacao,
+                        date('Y-m-d H:i:s')
+                    );
+                    $_SESSION['mensagem'] = 'Sua avaliação foi publicada.';
+                } catch (InvalidArgumentException $erro) {
+                    $_SESSION['mensagem'] = $erro->getMessage();
+                }
+            }
+        }
+    }
+
+    header('Location: index.php');
+    exit;
+}
+
+function h(string $texto): string
+{
+    return htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
+}
+?>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ManicorePlay | Catálogo</title>
+    <style>
+        :root { color-scheme: dark; --ink:#eef0fa; --muted:#a3abc2; --brand:#9589ff; --paper:#11131b; --line:#2b3040; }
+        * { box-sizing:border-box; }
+        body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+        header { background:#191c27; border-bottom:1px solid var(--line); }
+        .topbar, main { width:min(1050px, calc(100% - 32px)); margin:auto; }
+        .topbar { min-height:72px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+        .brand { color:var(--brand); font-size:1.35rem; font-weight:800; text-decoration:none; }
+        main { padding:34px 0 60px; }
+        h1,h2,h3,p { margin-top:0; }
+        .intro { margin-bottom:24px; }
+        .intro p,.muted { color:var(--muted); }
+        .notice { padding:12px 16px; border-radius:10px; background:#292541; color:#d3ceff; margin:0 0 22px; }
+        .auth { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-bottom:30px; }
+        .panel,.card { background:#191c27; border:1px solid var(--line); border-radius:14px; padding:20px; box-shadow:0 5px 20px #0003; }
+        label { display:block; font-size:.9rem; font-weight:650; margin:12px 0 5px; }
+        input,textarea,select { width:100%; border:1px solid #3a4053; border-radius:8px; padding:10px 11px; font:inherit; background:#11131b; color:var(--ink); }
+        textarea { resize:vertical; }
+        button { border:0; border-radius:8px; padding:10px 14px; background:var(--brand); color:white; font:inherit; font-weight:700; cursor:pointer; }
+        button:hover { background:#7869ed; }
+        .quiet { background:#292541; color:#c9c2ff; }
+        .catalog { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+        .card h3 { margin-bottom:4px; }
+        .tag { display:inline-block; border-radius:999px; padding:3px 9px; background:#292541; color:#c9c2ff; font-size:.8rem; font-weight:700; }
+        .review { border-top:1px solid var(--line); padding-top:12px; margin-top:14px; }
+        .review p { margin:4px 0; }
+        .review-form { margin-top:16px; }
+        .signed { display:flex; align-items:center; gap:12px; color:var(--muted); }
+        .signed form { margin:0; }
+        .small { font-size:.87rem; }
+        @media(max-width:520px) { .topbar { align-items:flex-start; padding:14px 0; flex-direction:column; } .signed { width:100%; justify-content:space-between; } }
+        footer { margin-top:34px; padding:20px; border-top:1px solid var(--line); color:var(--muted); }
+        footer ul { padding-left:20px; margin-bottom:0; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="topbar">
+        <a class="brand" href="index.php">ManicorePlay</a>
+        <?php if ($usuarioAtual !== null): ?>
+            <div class="signed">
+                <span>Olá, <?= h($usuarioAtual->getNome()) ?></span>
+                <form method="post"><input type="hidden" name="acao" value="logout"><button class="quiet" type="submit">Sair</button></form>
+            </div>
+        <?php else: ?>
+            <span class="muted small">Catálogo de filmes, séries e documentários</span>
+        <?php endif; ?>
+    </div>
+</header>
+<main>
+    <section class="intro">
+        <h1>Descubra algo para assistir</h1>
+        <p>Explore o catálogo e compartilhe sua opinião com a comunidade.</p>
+    </section>
+
+    <?php if ($mensagem !== ''): ?><div class="notice" role="status"><?= h($mensagem) ?></div><?php endif; ?>
+
+    <?php if ($usuarioAtual === null): ?>
+        <section class="auth" aria-label="Acesso à conta">
+            <form class="panel" method="post">
+                <h2>Entrar</h2>
+                <input type="hidden" name="acao" value="login">
+                <label for="login-email">E-mail</label><input id="login-email" name="email" type="email" required>
+                <label for="login-senha">Senha</label><input id="login-senha" name="senha" type="password" required>
+                <p style="margin:16px 0 0"><button type="submit">Entrar</button></p>
+            </form>
+            <form class="panel" method="post">
+                <h2>Criar conta</h2>
+                <input type="hidden" name="acao" value="cadastro">
+                <label for="cadastro-nome">Nome</label><input id="cadastro-nome" name="nome" autocomplete="name" required>
+                <label for="cadastro-email">E-mail</label><input id="cadastro-email" name="email" type="email" autocomplete="email" required>
+                <label for="cadastro-senha">Senha</label><input id="cadastro-senha" name="senha" type="password" minlength="6" autocomplete="new-password" required>
+                <p class="muted small">A senha deve ter pelo menos 6 caracteres.</p>
+                <button type="submit">Criar conta</button>
+            </form>
+        </section>
+    <?php else: ?>
+        <h2>Catálogo</h2>
+    <?php endif; ?>
+
+    <section class="catalog" aria-label="Catálogo de mídias">
+        <?php foreach ($catalogo->listarTodas() as $midia): ?>
+            <article class="card">
+                <span class="tag"><?= h($midia::class === 'Filme' ? 'Filme' : ($midia::class === 'Serie' ? 'Série' : 'Documentário')) ?></span>
+                <h3 style="margin-top:10px"><?= h($midia->getTitulo()) ?></h3>
+                <p class="muted small"><?= h($midia->getGenero()) ?> · <?= h((string) $midia->getAno()) ?> · <?= h($midia->getDetalhes()) ?></p>
+                <?php if ($midia->getSinopse() !== ''): ?><p><?= h($midia->getSinopse()) ?></p><?php endif; ?>
+
+                <h4>Avaliações</h4>
+                <?php
+                $temAvaliacao = false;
+                foreach ($_SESSION['avaliacoes'] as $avaliacao):
+                    if ($avaliacao->getMidiaId() !== $midia->getId()) continue;
+                    $temAvaliacao = true;
+                    $autor = $_SESSION['usuarios'][$avaliacao->getUsuarioId()] ?? null;
+                ?>
+                    <div class="review">
+                        <strong><?= h($autor?->getNome() ?? 'Usuário') ?> · <?= h((string) $avaliacao->getEstrelas()) ?>/5</strong>
+                        <p><?= h($avaliacao->getComentario() ?? '(Sem comentário)') ?></p>
+                    </div>
+                <?php endforeach; ?>
+                <?php if (!$temAvaliacao): ?><p class="muted small">Ainda não há avaliações.</p><?php endif; ?>
+
+                <?php if ($usuarioAtual !== null): ?>
+                    <?php
+                    $jaAvaliou = false;
+                    foreach ($_SESSION['avaliacoes'] as $avaliacao) {
+                        if ($avaliacao->getUsuarioId() === $usuarioAtual->getId() && $avaliacao->getMidiaId() === $midia->getId()) $jaAvaliou = true;
+                    }
+                    ?>
+                    <?php if (!$jaAvaliou): ?>
+                        <form class="review-form" method="post">
+                            <input type="hidden" name="acao" value="avaliar">
+                            <input type="hidden" name="midia_id" value="<?= h((string) $midia->getId()) ?>">
+                            <label for="nota-<?= h((string) $midia->getId()) ?>">Sua nota</label>
+                            <select id="nota-<?= h((string) $midia->getId()) ?>" name="nota" required>
+                                <option value="">Escolha de 1 a 5</option>
+                                <?php for ($nota = 1; $nota <= 5; $nota++): ?><option value="<?= $nota ?>"><?= $nota ?> estrela<?= $nota > 1 ? 's' : '' ?></option><?php endfor; ?>
+                            </select>
+                            <label for="comentario-<?= h((string) $midia->getId()) ?>">Comentário</label>
+                            <textarea id="comentario-<?= h((string) $midia->getId()) ?>" name="comentario" maxlength="500" rows="3" placeholder="Conte o que achou (opcional)"></textarea>
+                            <p style="margin:12px 0 0"><button type="submit">Publicar avaliação</button></p>
+                        </form>
+                    <?php else: ?>
+                        <p class="muted small">Você já avaliou esta mídia.</p>
+                    <?php endif; ?>
+                <?php endif; ?>
+            </article>
+        <?php endforeach; ?>
+    </section>
+    <footer>
+        <strong>Integrantes do projeto</strong>
+        <ul>
+            <li>Antônio Sidnei Flores Marques Neto Murcia — RA 2026106090018</li>
+            <li>Lademila Geovanna da Silva Abreu — RA 2026106090005</li>
+            <li>Guilherme Marques Guimarães — RA 2026106090041</li>
+            <li>Maria Clara Freire DI Domenico — RA 2026106090042</li>
+        </ul>
+    </footer>
+</main>
+</body>
+</html>
